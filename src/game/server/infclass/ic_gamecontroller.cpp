@@ -7981,10 +7981,10 @@ bool CIcGameController::TryRespawn(CIcPlayer *pPlayer, SpawnContext *pContext)
 						pContext->SpawnType = SpawnContext::Scripted;
 						return true;
 					}
-					else
-					{
-						return false;
-					}
+
+					// A nil result means the script has no scripted position for this bot;
+					// fall through to the configured spawn point instead of skipping the spawn.
+					dbg_msg("lua/cb", "Get_character_spawn_position() returned no position for player %d; using the configured spawn", pPlayer->GetCid());
 				}
 				else
 				{
