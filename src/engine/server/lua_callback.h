@@ -1,5 +1,8 @@
 #pragma once
 
+#include <optional>
+#include <type_traits>
+
 #if CONF_LUA
 
 // clang-format off
@@ -16,7 +19,7 @@ bool RunCallback(lua_State *L, const char *pName, Args &&...args)
 	if(!callback.isCallable())
 		return false;
 
-	return callback.callWithHandler(LuaErrorFunc, std::forward<Args>(args)...).wasOk();
+	return static_cast<bool>(callback.callWithHandler(LuaErrorFunc, std::forward<Args>(args)...));
 }
 
 template<typename ResultType, class... Args>
@@ -26,11 +29,25 @@ std::optional<ResultType> RunCallbackWithResult(lua_State *L, const char *pName,
 	if(!callback.isCallable())
 		return {};
 
-	luabridge::LuaResult r = callback.callWithHandler(LuaErrorFunc, std::forward<Args>(args)...);
-	if(r.size() < 2)
-		return {};
+	if constexpr(std::is_same_v<ResultType, bool>)
+	{
+		// bool conversions already map nil to false and never hit the registered
+		// class value decoding path below.
+		luabridge::TypeResult<bool> r = callback.callWithHandler<bool>(LuaErrorFunc, std::forward<Args>(args)...);
 
-	return r[1].cast<ResultType>().valueOr(ResultType());
+		if(!r)
+			return std::nullopt;
+		return *r;
+	}
+	else
+	{
+		// Decode the value through std::optional so a nil result becomes an empty optional.
+		luabridge::TypeResult<std::optional<ResultType>> r = callback.callWithHandler<std::optional<ResultType>>(LuaErrorFunc, std::forward<Args>(args)...);
+
+		if(!r)
+			return std::nullopt;
+		return *r;
+	}
 }
 
 #else // CONF_LUA

@@ -295,7 +295,8 @@ if(USE_LUA)
   FetchContent_Declare(
     LuaBridge
     GIT_REPOSITORY https://github.com/kunitoki/LuaBridge3
-    GIT_TAG a8f60e53e4e49d83fa7249f8111dadbbda3c76b1
+    GIT_TAG 7b5bd5c909b391bbbbead7c94f58f807460b540a # 3.0-rc16
+    GIT_SUBMODULES ""
   )
   FetchContent_MakeAvailable(LuaBridge)
 endif()

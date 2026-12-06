@@ -138,3 +138,11 @@ TEST_F(CTestLuaServer, CallbackWithResult)
 	ASSERT_TRUE(flagPosition.has_value());
 	EXPECT_EQ(flagPosition.value(), vec2(100, 200));
 }
+
+TEST_F(CTestLuaServer, CallbackWithNilResult)
+{
+	CIcGameController *pIcGameController = static_cast<CIcGameController *>(GameServer()->m_pController);
+	Lua()->ExecScript("function Get_hero_flag_position(player) return nil end");
+	const std::optional<vec2> FlagPosition = pIcGameController->GetHeroFlagPosition();
+	EXPECT_FALSE(FlagPosition.has_value());
+}
