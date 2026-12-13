@@ -19,177 +19,177 @@ msgstr ""
 "X-Crowdin-File-ID: 3\n"
 "X-Generator: Weblate 2026.10.1.dev0\n"
 
-#: src/engine/server/server.cpp:259
+#: src/engine/server/server.cpp:282
 #, fuzzy
 #| msgid "Account {str:Username} is already used by ClientId {int:ClientId})"
 msgid "Account {str:Username} is already used by ClientId {int:ClientId}"
 msgstr "账户 {str:Username} 已经被客户端 ID 为 {int:ClientId} 的玩家使用了"
 
-#: src/engine/server/server.cpp:291
+#: src/engine/server/server.cpp:314
 msgid ""
 "Your password is weak, please consider changing it via /passwd <old "
 "password> <new password>"
 msgstr ""
 
-#: src/engine/server/server.cpp:300
+#: src/engine/server/server.cpp:323
 msgid "{str:PlayerName} logged in (id: {int:UserId})"
 msgstr "{str:PlayerName} 已登录（ID：{int:UserId}）"
 
-#: src/engine/server/server.cpp:356
+#: src/engine/server/server.cpp:379
 msgid "The operation timed out. Please try again."
 msgstr ""
 
-#: src/engine/server/server.cpp:387 src/engine/server/server.cpp:419
-#: src/engine/server/server.cpp:448 src/engine/server/server.cpp:474
+#: src/engine/server/server.cpp:410 src/engine/server/server.cpp:442
+#: src/engine/server/server.cpp:471 src/engine/server/server.cpp:497
 msgid "An error occurred during the creation of your account."
 msgstr "创建帐户时发生错误。"
 
-#: src/engine/server/server.cpp:393 src/engine/server/server.cpp:468
+#: src/engine/server/server.cpp:416 src/engine/server/server.cpp:491
 #, fuzzy
 #| msgid "Please wait 5 minutes before creating another account"
 msgid "Please wait 5 minutes before creating another account."
 msgstr "在创建另一个账号前请等待 5 分钟"
 
-#: src/engine/server/server.cpp:399 src/engine/server/server.cpp:465
+#: src/engine/server/server.cpp:422 src/engine/server/server.cpp:488
 msgid "The username is already taken."
 msgstr "用户名已被占用。"
 
-#: src/engine/server/server.cpp:454
+#: src/engine/server/server.cpp:477
 msgid "Unable to register an account"
 msgstr "无法注册账户"
 
-#: src/engine/server/server.cpp:462
+#: src/engine/server/server.cpp:485
 #, fuzzy
 #| msgid "The account successfully registered. Time to log in."
 msgid "The account was registered successfully. You can log in now."
 msgstr "账户注册完成。是时候登录了。"
 
-#: src/engine/server/server.cpp:494 src/engine/server/server.cpp:501
+#: src/engine/server/server.cpp:517 src/engine/server/server.cpp:524
 msgid "An error occurred during the logging in."
 msgstr "登录时发生错误。"
 
-#: src/engine/server/server.cpp:535
+#: src/engine/server/server.cpp:558
 #, fuzzy
 #| msgid "An error occured during the operation."
 msgid "An error occurred while processing the password."
 msgstr "在操作过程中发生错误。"
 
-#: src/engine/server/server.cpp:541
+#: src/engine/server/server.cpp:564
 msgid "The current password is wrong."
 msgstr ""
 
-#: src/engine/server/server.cpp:541
+#: src/engine/server/server.cpp:564
 msgid "Wrong username or password."
 msgstr "用户名或密码错误。"
 
-#: src/engine/server/server.cpp:582 src/engine/server/server.cpp:603
+#: src/engine/server/server.cpp:605 src/engine/server/server.cpp:626
 msgid "The password could not be changed. Please try again later."
 msgstr ""
 
-#: src/engine/server/server.cpp:603
+#: src/engine/server/server.cpp:626
 msgid "The password has been changed."
 msgstr ""
 
-#: src/engine/server/server.cpp:890
+#: src/engine/server/server.cpp:913
 msgid "{str:Victim} has been muted for {sec:Duration} ({str:Reason})"
 msgstr "{str:Victim} 被禁言了 {sec:Duration} ({str:Reason})"
 
-#: src/engine/server/server.cpp:4540
+#: src/engine/server/server.cpp:4568
 msgid "The registration is currently disabled on the server"
 msgstr "账户注册在当前服务器上被禁用"
 
-#: src/engine/server/server.cpp:4547 src/engine/server/server.cpp:4627
+#: src/engine/server/server.cpp:4575 src/engine/server/server.cpp:4655
 msgid "You are already logged in."
 msgstr "你已经登录了。"
 
-#: src/engine/server/server.cpp:4553
+#: src/engine/server/server.cpp:4581
 #, fuzzy
 #| msgid "The registration is already in process"
 msgid "A registration is already in progress."
 msgstr "注册已经在处理了"
 
-#: src/engine/server/server.cpp:4567 src/engine/server/server.cpp:4656
+#: src/engine/server/server.cpp:4595 src/engine/server/server.cpp:4684
 msgid "The submitted credentials are not valid"
 msgstr "提交的凭据无效"
 
-#: src/engine/server/server.cpp:4573 src/engine/server/server.cpp:4719
+#: src/engine/server/server.cpp:4601 src/engine/server/server.cpp:4747
 msgid ""
 "The password is not valid. \n"
 "Requirements: at least 8 characters and at least three of the following: "
 "digits, lowercase letters, uppercase letters, and basic symbols."
 msgstr ""
 
-#: src/engine/server/server.cpp:4585
+#: src/engine/server/server.cpp:4613
 #, fuzzy
 #| msgid "Too many failed auth attempts. Please wait for a minute."
 msgid "Too many registration attempts. Please wait for a minute."
 msgstr "太多次失败的认证尝试。请等一会。"
 
-#: src/engine/server/server.cpp:4609
+#: src/engine/server/server.cpp:4637
 msgid "Creating the account, please wait..."
 msgstr ""
 
-#: src/engine/server/server.cpp:4617 src/engine/server/server.cpp:4681
+#: src/engine/server/server.cpp:4645 src/engine/server/server.cpp:4709
 msgid "Use RCON (F2) to submit the username and password"
 msgstr "使用远程控制台（F2）来提交用户名和密码"
 
-#: src/engine/server/server.cpp:4633
+#: src/engine/server/server.cpp:4661
 #, fuzzy
 #| msgid "The logging in is already in process"
 msgid "A login is already in progress."
 msgstr "登录已经在处理了"
 
-#: src/engine/server/server.cpp:4642 src/engine/server/server.cpp:4708
+#: src/engine/server/server.cpp:4670 src/engine/server/server.cpp:4736
 msgid "Too many failed auth attempts. Please wait for a minute."
 msgstr "太多次失败的认证尝试。请等一会。"
 
-#: src/engine/server/server.cpp:4676
+#: src/engine/server/server.cpp:4704
 msgid "Logging in, please wait..."
 msgstr ""
 
-#: src/engine/server/server.cpp:4693 src/engine/server/server.cpp:4870
+#: src/engine/server/server.cpp:4721 src/engine/server/server.cpp:4898
 msgid "You are not logged in."
 msgstr "你未登录。"
 
-#: src/engine/server/server.cpp:4699
+#: src/engine/server/server.cpp:4727
 #, fuzzy
 #| msgid "The registration is already in process"
 msgid "Another account request is already in progress."
 msgstr "注册已经在处理了"
 
-#: src/engine/server/server.cpp:4725
+#: src/engine/server/server.cpp:4753
 msgid "The new password must differ from the current one."
 msgstr ""
 
-#: src/engine/server/server.cpp:4746
+#: src/engine/server/server.cpp:4774
 msgid "Changing the password, please wait..."
 msgstr ""
 
-#: src/engine/server/server.cpp:4852 src/game/server/gamecontext.cpp:2894
+#: src/engine/server/server.cpp:4880 src/game/server/gamecontext.cpp:2894
 msgid "{str:PlayerName} changed their name to {str:NewName}"
 msgstr "{str:PlayerName} 已改名为 {str:NewName}"
 
-#: src/engine/server/server.cpp:4865
+#: src/engine/server/server.cpp:4893
 msgid "You've logged out."
 msgstr "你已登出。"
 
-#: src/engine/server/server.cpp:4975
+#: src/engine/server/server.cpp:5003
 msgid "You have already notified that {str:PlayerName} ought to be banned"
 msgstr "你已提议封禁 {str:PlayerName}"
 
-#: src/engine/server/server.cpp:4990
+#: src/engine/server/server.cpp:5018
 msgid "{str:PlayerName} wants {str:VictimName} to be banned ({str:Reason})"
 msgstr "{str:PlayerName} 提议封禁 {str:VictimName} ({str:Reason})"
 
-#: src/engine/server/server.cpp:5056
+#: src/engine/server/server.cpp:5084
 msgid "You have already voted to change this map"
 msgstr "你已投票跳过此地图"
 
-#: src/engine/server/server.cpp:5068
+#: src/engine/server/server.cpp:5096
 msgid "{str:PlayerName} wants to start the vote '{str:VoteName}'"
 msgstr "{str:PlayerName} 提议开始投票 '{str:VoteName}'"
 
-#: src/engine/server/server.cpp:5242
+#: src/engine/server/server.cpp:5270
 msgid "Name of player {str:PlayerName} changed to {str:NewName}"
 msgstr "{str:PlayerName} 已改名为 {str:NewName}"
 

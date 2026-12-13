@@ -5,7 +5,8 @@ msgstr ""
 "POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "PO-Revision-Date: 2022-08-14 22:55\n"
 "Last-Translator: \n"
-"Language-Team: German\n"
+"Language-Team: German <https://hosted.weblate.org/projects/infclassr/"
+"infclassr/de/>\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -17,175 +18,175 @@ msgstr ""
 "X-Crowdin-File: infclass.pot\n"
 "X-Crowdin-File-ID: 3\n"
 
-#: src/engine/server/server.cpp:259
+#: src/engine/server/server.cpp:282
 msgid "Account {str:Username} is already used by ClientId {int:ClientId}"
 msgstr ""
 
-#: src/engine/server/server.cpp:291
+#: src/engine/server/server.cpp:314
 msgid ""
 "Your password is weak, please consider changing it via /passwd <old "
 "password> <new password>"
 msgstr ""
 
-#: src/engine/server/server.cpp:300
+#: src/engine/server/server.cpp:323
 #, fuzzy
 msgid "{str:PlayerName} logged in (id: {int:UserId})"
 msgstr "{str:PlayerName} ist gebannt worden ({str:Reason})"
 
-#: src/engine/server/server.cpp:356
+#: src/engine/server/server.cpp:379
 msgid "The operation timed out. Please try again."
 msgstr ""
 
-#: src/engine/server/server.cpp:387 src/engine/server/server.cpp:419
-#: src/engine/server/server.cpp:448 src/engine/server/server.cpp:474
+#: src/engine/server/server.cpp:410 src/engine/server/server.cpp:442
+#: src/engine/server/server.cpp:471 src/engine/server/server.cpp:497
 #, fuzzy
 msgid "An error occurred during the creation of your account."
 msgstr "Ein Fehler ist während der Erstellung deines Kontos aufgetreten."
 
-#: src/engine/server/server.cpp:393 src/engine/server/server.cpp:468
+#: src/engine/server/server.cpp:416 src/engine/server/server.cpp:491
 #, fuzzy
 #| msgid "Please wait 5 minutes before creating another account"
 msgid "Please wait 5 minutes before creating another account."
 msgstr "Warte bitte 5 Minuten, bevor du ein neues Konto erstellst"
 
-#: src/engine/server/server.cpp:399 src/engine/server/server.cpp:465
+#: src/engine/server/server.cpp:422 src/engine/server/server.cpp:488
 #, fuzzy
 msgid "The username is already taken."
 msgstr "Santa ist bereits hier."
 
-#: src/engine/server/server.cpp:454
+#: src/engine/server/server.cpp:477
 msgid "Unable to register an account"
 msgstr ""
 
-#: src/engine/server/server.cpp:462
+#: src/engine/server/server.cpp:485
 msgid "The account was registered successfully. You can log in now."
 msgstr ""
 
-#: src/engine/server/server.cpp:494 src/engine/server/server.cpp:501
+#: src/engine/server/server.cpp:517 src/engine/server/server.cpp:524
 #, fuzzy
 msgid "An error occurred during the logging in."
 msgstr "Ein Fehler ist während des Vorganges aufgetreten."
 
-#: src/engine/server/server.cpp:535
+#: src/engine/server/server.cpp:558
 #, fuzzy
 #| msgid "An error occured during the operation."
 msgid "An error occurred while processing the password."
 msgstr "Ein Fehler ist während des Vorganges aufgetreten."
 
-#: src/engine/server/server.cpp:541
+#: src/engine/server/server.cpp:564
 msgid "The current password is wrong."
 msgstr ""
 
-#: src/engine/server/server.cpp:541
+#: src/engine/server/server.cpp:564
 #, fuzzy
 msgid "Wrong username or password."
 msgstr "Falscher Nutzername/Falsches Paßwort"
 
-#: src/engine/server/server.cpp:582 src/engine/server/server.cpp:603
+#: src/engine/server/server.cpp:605 src/engine/server/server.cpp:626
 msgid "The password could not be changed. Please try again later."
 msgstr ""
 
-#: src/engine/server/server.cpp:603
+#: src/engine/server/server.cpp:626
 msgid "The password has been changed."
 msgstr ""
 
-#: src/engine/server/server.cpp:890
+#: src/engine/server/server.cpp:913
 msgid "{str:Victim} has been muted for {sec:Duration} ({str:Reason})"
 msgstr ""
 "{str:Victim} ist stummgeschalten worden für {sec:Duration} ({str:Reason})"
 
-#: src/engine/server/server.cpp:4540
+#: src/engine/server/server.cpp:4568
 msgid "The registration is currently disabled on the server"
 msgstr ""
 
-#: src/engine/server/server.cpp:4547 src/engine/server/server.cpp:4627
+#: src/engine/server/server.cpp:4575 src/engine/server/server.cpp:4655
 msgid "You are already logged in."
 msgstr ""
 
-#: src/engine/server/server.cpp:4553
+#: src/engine/server/server.cpp:4581
 #, fuzzy
 msgid "A registration is already in progress."
 msgstr "Santa ist bereits hier."
 
-#: src/engine/server/server.cpp:4567 src/engine/server/server.cpp:4656
+#: src/engine/server/server.cpp:4595 src/engine/server/server.cpp:4684
 msgid "The submitted credentials are not valid"
 msgstr ""
 
-#: src/engine/server/server.cpp:4573 src/engine/server/server.cpp:4719
+#: src/engine/server/server.cpp:4601 src/engine/server/server.cpp:4747
 msgid ""
 "The password is not valid. \n"
 "Requirements: at least 8 characters and at least three of the following: "
 "digits, lowercase letters, uppercase letters, and basic symbols."
 msgstr ""
 
-#: src/engine/server/server.cpp:4585
+#: src/engine/server/server.cpp:4613
 msgid "Too many registration attempts. Please wait for a minute."
 msgstr ""
 
-#: src/engine/server/server.cpp:4609
+#: src/engine/server/server.cpp:4637
 msgid "Creating the account, please wait..."
 msgstr ""
 
-#: src/engine/server/server.cpp:4617 src/engine/server/server.cpp:4681
+#: src/engine/server/server.cpp:4645 src/engine/server/server.cpp:4709
 msgid "Use RCON (F2) to submit the username and password"
 msgstr ""
 
-#: src/engine/server/server.cpp:4633
+#: src/engine/server/server.cpp:4661
 #, fuzzy
 msgid "A login is already in progress."
 msgstr "Santa ist bereits hier."
 
-#: src/engine/server/server.cpp:4642 src/engine/server/server.cpp:4708
+#: src/engine/server/server.cpp:4670 src/engine/server/server.cpp:4736
 msgid "Too many failed auth attempts. Please wait for a minute."
 msgstr ""
 
-#: src/engine/server/server.cpp:4676
+#: src/engine/server/server.cpp:4704
 msgid "Logging in, please wait..."
 msgstr ""
 
-#: src/engine/server/server.cpp:4693 src/engine/server/server.cpp:4870
+#: src/engine/server/server.cpp:4721 src/engine/server/server.cpp:4898
 msgid "You are not logged in."
 msgstr ""
 
-#: src/engine/server/server.cpp:4699
+#: src/engine/server/server.cpp:4727
 #, fuzzy
 msgid "Another account request is already in progress."
 msgstr "Santa ist bereits hier."
 
-#: src/engine/server/server.cpp:4725
+#: src/engine/server/server.cpp:4753
 msgid "The new password must differ from the current one."
 msgstr ""
 
-#: src/engine/server/server.cpp:4746
+#: src/engine/server/server.cpp:4774
 msgid "Changing the password, please wait..."
 msgstr ""
 
-#: src/engine/server/server.cpp:4852 src/game/server/gamecontext.cpp:2894
+#: src/engine/server/server.cpp:4880 src/game/server/gamecontext.cpp:2894
 msgid "{str:PlayerName} changed their name to {str:NewName}"
 msgstr "{str:PlayerName} hat sich zu {str:NewName} umbenannt"
 
-#: src/engine/server/server.cpp:4865
+#: src/engine/server/server.cpp:4893
 msgid "You've logged out."
 msgstr ""
 
-#: src/engine/server/server.cpp:4975
+#: src/engine/server/server.cpp:5003
 msgid "You have already notified that {str:PlayerName} ought to be banned"
 msgstr "Du hast bereits einen Bann für {str:PlayerName} gefordert"
 
-#: src/engine/server/server.cpp:4990
+#: src/engine/server/server.cpp:5018
 msgid "{str:PlayerName} wants {str:VictimName} to be banned ({str:Reason})"
 msgstr ""
 "{str:PlayerName} verlangt nach einem Bann für {str:VictimName} ({str:Reason})"
 
-#: src/engine/server/server.cpp:5056
+#: src/engine/server/server.cpp:5084
 msgid "You have already voted to change this map"
 msgstr "Du hast bereits dafür gestimmt, diese Karte zu überspringen"
 
-#: src/engine/server/server.cpp:5068
+#: src/engine/server/server.cpp:5096
 msgid "{str:PlayerName} wants to start the vote '{str:VoteName}'"
 msgstr "{str:PlayerName} möchte die Abstimmung '{str:VoteName}' starten"
 
-#: src/engine/server/server.cpp:5242
+#: src/engine/server/server.cpp:5270
 #, fuzzy
 msgid "Name of player {str:PlayerName} changed to {str:NewName}"
 msgstr "{str:PlayerName} hat sich zu {str:NewName} umbenannt"
