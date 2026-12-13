@@ -578,5 +578,7 @@ public:
 	/* INFECTION MODIFICATION END *****************************************/
 };
 
+void InstallSignalHandlers();
+
 extern CServer *CreateServer();
 #endif

@@ -103,6 +103,8 @@ int main(int argc, const char **argv) // ignore_convention
 		return -1;
 	}
 
+	InstallSignalHandlers();
+
 	CServer *pServer = CreateServer();
 	pServer->SetLoggers(pFutureFileLogger, std::move(pStdoutLogger));
 

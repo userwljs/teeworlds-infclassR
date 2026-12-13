@@ -24,11 +24,6 @@
 #include <memory>
 #include <thread>
 
-bool IsInterrupted()
-{
-	return false;
-}
-
 std::vector<std::string> FakeQueue;
 std::vector<std::string> FetchAndroidServerCommandQueue()
 {

@@ -43,6 +43,7 @@
 
 #include "server.h"
 
+#include <csignal>
 #include <cstring>
 #include <zlib.h>
 
@@ -63,6 +64,28 @@
 #include <cinttypes>
 
 extern const char *GIT_SHORTREV_HASH;
+
+static volatile sig_atomic_t g_InterruptSignaled = 0;
+
+static void HandleSigIntTerm(int)
+{
+	g_InterruptSignaled = 1;
+
+	// Exit the next time a signal is received
+	signal(SIGINT, SIG_DFL);
+	signal(SIGTERM, SIG_DFL);
+}
+
+void InstallSignalHandlers()
+{
+	signal(SIGINT, HandleSigIntTerm);
+	signal(SIGTERM, HandleSigIntTerm);
+}
+
+static bool IsInterrupted()
+{
+	return g_InterruptSignaled;
+}
 
 void CServerBan::InitServerBan(IConsole *pConsole, IStorage *pStorage, CServer *pServer)
 {
@@ -3622,6 +3645,11 @@ int CServer::Run()
 				int x = (TickStartTime(m_CurrentGameTick + 1) - t) * 1000000 / time_freq() + 1;
 
 				PacketWaiting = x > 0 ? net_socket_read_wait(m_NetServer.Socket(), std::chrono::nanoseconds(x)) : true;
+			}
+			if(IsInterrupted())
+			{
+				log_info("server", "interrupted");
+				break;
 			}
 		}
 	}
