@@ -14,6 +14,7 @@
 #include <engine/shared/assertion_logger.h>
 #include <engine/shared/config.h>
 #include <game/generated/protocol.h>
+#include <game/mapitems.h>
 #include <game/server/entities/character.h>
 #include <game/server/gamecontext.h>
 #include <game/server/gamecontroller.h>
@@ -22,6 +23,8 @@
 #include <game/server/infclass/ic_gamecontroller.h>
 #include <game/server/player.h>
 #include <game/version.h>
+
+#include <teeuniverses/components/localization.h>
 
 #include <memory>
 
@@ -55,6 +58,9 @@ public:
 		m_pStorage = m_TestInfo.CreateTestStorage();
 		EXPECT_NE(m_pStorage, nullptr);
 		m_pKernel->RegisterInterface(m_pStorage.get(), false);
+
+		m_pServer->m_pLocalization = new CLocalization(m_pStorage.get());
+		EXPECT_TRUE(m_pServer->m_pLocalization->Init());
 
 		IConsole *pConsole = CreateConsole(CFGFLAG_SERVER | CFGFLAG_ECON).release();
 		m_pKernel->RegisterInterface(pConsole);
@@ -91,6 +97,12 @@ public:
 			log_error("server", "Failed to initialize the HTTP client.");
 		}
 
+		NETADDR BindAddr{};
+		BindAddr.type = NETTYPE_IPV4;
+		BindAddr.ip[0] = 127;
+		BindAddr.ip[3] = 1;
+		EXPECT_TRUE(pServer->m_NetServer.Open(BindAddr, &pServer->m_ServerBan, pServer->Config()->m_SvMaxClients, pServer->Config()->m_SvMaxClientsPerIp));
+
 		pServer->m_NetServer.SetCallbacks(
 			CServer::NewClientCallback,
 			CServer::NewClientNoAuthCallback,
@@ -108,6 +120,9 @@ public:
 		m_pGameServer->OnShutdown(nullptr);
 		m_pServer->m_pMap->Unload();
 		m_pServer->DbPool()->OnShutdown();
+		m_pServer->m_NetServer.Close();
+		delete m_pServer->m_pLocalization;
+		m_pServer->m_pLocalization = nullptr;
 	};
 
 	ILua *Lua() const { return m_pLua; }
@@ -115,6 +130,9 @@ public:
 
 TEST_F(CTestLuaServer, CharacterPosition)
 {
+	// coverage.map has no spawn point in an open area. Add one so TryRespawn can create a character.
+	GameServer()->m_pController->OnEntity(ENTITY_SPAWN, 30, 25, LAYER_GAME, 0, true);
+
 	CPlayer *pPlayer = GameServer()->m_pController->CreatePlayer(0, false, nullptr);
 	ASSERT_TRUE(pPlayer);
 	GameServer()->m_apPlayers[0] = pPlayer;
