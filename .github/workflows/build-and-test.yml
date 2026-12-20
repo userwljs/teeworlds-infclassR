@@ -1,4 +1,4 @@
-name: Build
+name: Build and Test
 
 on:
   push:
@@ -53,8 +53,11 @@ jobs:
 
       - name: Build
         run: |
-          cmake --preset conan-debug
+          cmake --preset conan-debug -DBUILD_TESTS=ON -DDOWNLOAD_GTEST=ON
           cmake --build --preset conan-debug
+
+      - name: Test
+        run: ctest --test-dir build-debug --output-on-failure
 
       - name: Package
         shell: bash
