@@ -1,11 +1,11 @@
 -- Snippet for LSP:
 if false then
-    infclass = require("library.Infclass")
+    infclass = require("./library/Infclass")
     Game = infclass.Game
     Config = infclass.Config
 end
 
-require("runtime.base")
+require("./runtime/base")
 
 local EPlayerClass = {}
 EPlayerClass.Bat = "bat"
@@ -177,3 +177,5 @@ end
 print("Survival Round runtime loaded")
 
 Survival:setup_votes()
+
+return true

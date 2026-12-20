@@ -1,11 +1,11 @@
 -- Snippet for LSP:
 if false then
-    infclass = require("library.Infclass")
+    infclass = require("../library/Infclass")
     Game = infclass.Game
     Config = infclass.Config
 end
 
-require("runtime.animations")
+require("./animations")
 
 Submod.Zowling = "zowling"
 active_submod = Submod.Zowling
@@ -315,3 +315,5 @@ if runtime_context.zowling_runtime_initialized == nil then
 end
 
 print("Zowling Game runtime loaded")
+
+return true

@@ -100,3 +100,5 @@ function on_tick()
 end
 
 print("mini_map runtime loaded")
+
+return true

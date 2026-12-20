@@ -2,6 +2,7 @@
 #define ENGINE_SERVER_LUA_H
 
 #include <exception>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -13,7 +14,8 @@ class IConsole;
 class IServer;
 class IStorage;
 
-class lua_State;
+struct lua_State;
+struct SLuaRequireContext;
 
 class CLua : public ILua
 {
@@ -37,6 +39,7 @@ protected:
 
 public:
 	CLua();
+	~CLua() override;
 
 	void Init() override;
 	void StartupLua() override;
@@ -64,6 +67,7 @@ private:
 	//	int LoadFolderHelper(const char *pFolder);
 
 	void RegisterLuaBindings();
+	std::unique_ptr<SLuaRequireContext> m_pRequireContext;
 
 	// helper stuff
 	struct CListdirLoadHelper

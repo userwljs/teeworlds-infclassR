@@ -1,4 +1,4 @@
-require("survival_game")
+require("../survival_game")
 
 if Survival_map_initialized == nil then
     Survival_map_initialized = true

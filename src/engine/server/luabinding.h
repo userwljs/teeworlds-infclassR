@@ -9,7 +9,9 @@
 #include <engine/shared/protocol.h>
 
 // clang-format off
-#include <lua.hpp>
+#include <lua.h>
+#include <lualib.h>
+#include <luaconf.h>
 #include <LuaBridge/LuaBridge.h>
 // clang-format on
 
@@ -22,7 +24,7 @@
 			dbg_msg("Lua/debug", "%s: argcheck: narg=%i expected='%s'", __FUNCTION__, narg, expected); \
 		char buf[64]; \
 		str_format(buf, sizeof(buf), "expected a %s value, got %s", expected, lua_typename(L, lua_type(L, narg))); \
-		return luaL_argerror(L, (narg), (buf)); \
+		luaL_argerror(L, (narg), (buf)); \
 	}
 
 class CLuaBinding

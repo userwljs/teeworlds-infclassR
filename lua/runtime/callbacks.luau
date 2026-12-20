@@ -84,3 +84,5 @@ function on_shutdown()
 end
 
 init_callbacks()
+
+return true

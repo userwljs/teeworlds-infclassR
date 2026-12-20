@@ -44,10 +44,8 @@ set(AUTO_DEPENDENCIES_DEFAULT OFF)
 # TODO: Refine this
 if(_USING_CONAN)
   set(MAXMINDDB_NAME "maxminddb")
-  set(LUAJIT_NAME "luajit")
 else()
   set(MAXMINDDB_NAME "MaxMindDB")
-  set(LUAJIT_NAME "LuaJIT")
 endif()
 
 find_package(${MAXMINDDB_NAME} QUIET)
@@ -290,8 +288,6 @@ find_package(Threads)
 find_package(Sodium)
 
 if(USE_LUA)
-  find_package(${LUAJIT_NAME} REQUIRED)
-
   FetchContent_Declare(
     LuaBridge
     GIT_REPOSITORY https://github.com/kunitoki/LuaBridge3
@@ -299,6 +295,18 @@ if(USE_LUA)
     GIT_SUBMODULES ""
   )
   FetchContent_MakeAvailable(LuaBridge)
+
+  FetchContent_Declare(
+    Luau
+    GIT_REPOSITORY https://github.com/luau-lang/luau
+    GIT_TAG 658989e5a686c2983fc47bbf28c20a4733aef232 # 0.751
+    EXCLUDE_FROM_ALL
+  )
+  set(LUAU_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+  set(LUAU_BUILD_CLI OFF CACHE BOOL "" FORCE)
+  set(LUAU_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+  set(LUAU_STATIC_CRT ${_MSVC_STATIC_CRT} CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(Luau)
 endif()
 
 if(GEOLOCATION)
@@ -353,10 +361,6 @@ show_dependency_status("SQLite3" SQLite3)
 show_dependency_status("Zlib" ZLIB)
 show_dependency_status("MaxMindDB" ${MAXMINDDB_NAME})
 show_dependency_status("Sodium" Sodium)
-
-if(USE_LUA)
-  show_dependency_status("LuaJIT" ${LUAJIT_NAME})
-endif()
 
 if(NOT(CURL_FOUND))
   message(SEND_ERROR "You must install Curl to compile ${CMAKE_PROJECT_NAME}")
@@ -1022,7 +1026,7 @@ set(LIBS_SERVER
 )
 
 if(USE_LUA)
-  list(APPEND LIBS_SERVER ${LUAJIT_NAME}::${LUAJIT_NAME} LuaBridge)
+  list(APPEND LIBS_SERVER Luau.VM Luau.Compiler Luau.Require LuaBridge)
 endif()
 
 ########################################################################

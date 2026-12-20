@@ -20,7 +20,9 @@
 #include "luabinding.h"
 
 // clang-format off
-#include <lua.hpp>
+#include <lua.h>
+#include <lualib.h>
+#include <luaconf.h>
 #include <LuaBridge/LuaBridge.h>
 // clang-format on
 
@@ -193,31 +195,9 @@ void CLua::RegisterLuaBindings()
 {
 	lua_State *L = GetLuaState();
 
-	// kill everything malicious
-	static const char s_aBlacklist[][64] = {
-		"os.exit",
-		"os.execute",
-		"os.rename",
-		"os.remove",
-		"os.setlocal",
-		"dofile",
-		"load",
-		"loadfile",
-		"loadstring",
-	};
-	for(const auto &BlacklistItem : s_aBlacklist)
-	{
-		char aCmd[128];
-		str_format(aCmd, sizeof(aCmd), "%s=nil", BlacklistItem);
-		luaL_dostring(L, aCmd);
-		if(g_Config.m_Debug)
-			dbg_msg("lua", "disable: '%s'", aCmd);
-	}
-
-	luaL_dostring(L, "package.path = 'lua/?.lua'");
-
 	// register everything
-	lua_register(L, "print", CLuaBinding::LuaPrintOverride);
+	lua_pushcfunction(L, CLuaBinding::LuaPrintOverride, "print");
+	lua_setglobal(L, "print");
 
 	luabridge::getGlobalNamespace(L)
 		.beginNamespace("EWeapon")

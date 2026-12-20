@@ -23,7 +23,9 @@
 #include <base/tl/ic_enum.h>
 
 // clang-format off
-#include <lua.hpp>
+#include <lua.h>
+#include <lualib.h>
+#include <luaconf.h>
 #include <LuaBridge/LuaBridge.h>
 // clang-format on
 

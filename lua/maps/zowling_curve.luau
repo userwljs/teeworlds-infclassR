@@ -1,6 +1,6 @@
 if Zowling_loaded == nil then
     Zowling_loaded = true
-    require("runtime.zowling")
+    require("../runtime/zowling")
 end
 
 laser_top_left = vec2(127 * 32, 10 * 32)

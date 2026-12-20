@@ -1,4 +1,4 @@
-require("runtime.base")
+require("./base")
 
 Votes = {}
 
@@ -134,3 +134,5 @@ if scripted_votes == nil then
 end
 
 print("Votes v1.0 loaded")
+
+return true

@@ -4841,7 +4841,7 @@ void CGameContext::OnInit(const void *pPersistentData)
 		{
 			// Open file
 			const char *pMapShortName = &g_Config.m_SvMap[0];
-			str_format(aLuaFilename, sizeof(aLuaFilename), "lua/maps/%s.lua", pMapShortName);
+			str_format(aLuaFilename, sizeof(aLuaFilename), "lua/maps/%s.luau", pMapShortName);
 			Lua()->ExecScriptFile(aLuaFilename);
 		}
 

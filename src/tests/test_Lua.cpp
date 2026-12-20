@@ -1,6 +1,7 @@
 #include "test/test.h"
 #include <gtest/gtest.h>
 
+#include <base/io.h>
 #include <base/logger.h>
 #include <base/types.h>
 #include <engine/engine.h>
@@ -13,6 +14,7 @@
 #include <engine/server/server_logger.h>
 #include <engine/shared/assertion_logger.h>
 #include <engine/shared/config.h>
+#include <engine/storage.h>
 #include <game/generated/protocol.h>
 #include <game/mapitems.h>
 #include <game/server/entities/character.h>
@@ -163,4 +165,31 @@ TEST_F(CTestLuaServer, CallbackWithNilResult)
 	Lua()->ExecScript("function Get_hero_flag_position(player) return nil end");
 	const std::optional<vec2> FlagPosition = pIcGameController->GetHeroFlagPosition();
 	EXPECT_FALSE(FlagPosition.has_value());
+}
+
+TEST_F(CTestLuaServer, RequireFileModule)
+{
+	ASSERT_TRUE(m_pStorage->CreateFolder("lua", IStorage::TYPE_SAVE));
+	IOHANDLE File = m_pStorage->OpenFile("lua/test_require.luau", IOFLAG_WRITE, IStorage::TYPE_SAVE);
+	ASSERT_TRUE(File);
+
+	const char aModule[] = "return {value = 7}\n";
+	EXPECT_EQ(io_write(File, aModule, sizeof(aModule) - 1), static_cast<unsigned>(sizeof(aModule) - 1));
+	io_close(File);
+
+	Lua()->ExecScript(R"(
+		local m = require("./test_require")
+		assert(m.value == 7)
+		assert(require("./test_require") == m)
+	)");
+	EXPECT_EQ(Lua()->NumErrors(), 0);
+}
+
+TEST_F(CTestLuaServer, RequireMissingModule)
+{
+	Lua()->ExecScript(R"(
+		local ok, err = pcall(require, "./test.missing")
+		assert(not ok)
+	)");
+	EXPECT_EQ(Lua()->NumErrors(), 0);
 }

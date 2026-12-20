@@ -1,1 +1,0 @@
-require("survival_game")
