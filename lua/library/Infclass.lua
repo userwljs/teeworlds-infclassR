@@ -1,5 +1,5 @@
 ---@meta
-local Config = require("config")
+local Config = require("./config")
 
 local infclass = {}
 

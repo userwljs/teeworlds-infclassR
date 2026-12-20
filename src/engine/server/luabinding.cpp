@@ -15,7 +15,7 @@ int CLuaBinding::LuaPrintOverride(lua_State *L)
 {
 	int nargs = lua_gettop(L);
 	if(nargs < 1)
-		return luaL_error(L, "print expects 1 argument or more");
+		luaL_error(L, "print expects 1 argument or more");
 
 	// construct the message from all arguments
 	char aMsg[512] = {0};

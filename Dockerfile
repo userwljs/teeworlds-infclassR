@@ -18,7 +18,6 @@ RUN apt update && apt install -y \
     zlib1g-dev \
     ninja-build \
     libmaxminddb-dev \
-    libluajit-5.1-dev \
     libsodium-dev \
     git \
     ca-certificates
@@ -47,7 +46,6 @@ RUN apt update && apt install -y \
     libsqlite3-0 \
     zlib1g \
     libmaxminddb0 \
-    libluajit-5.1-2 \
     libsodium23 \
     ca-certificates
 

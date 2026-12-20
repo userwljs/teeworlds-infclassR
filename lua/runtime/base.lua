@@ -1,4 +1,4 @@
-require("runtime.callbacks")
+require("./callbacks")
 
 Submod = {}
 Submod.Classic = "classic"
@@ -172,3 +172,5 @@ end
 init_base()
 
 print("Runtime v1.0 loaded")
+
+return true

@@ -1,6 +1,6 @@
 -- Snippet for LSP:
 if false then
-    infclass = require("library.Infclass")
+    infclass = require("../library/Infclass")
     Game = infclass.Game
     Config = infclass.Config
 end
@@ -36,3 +36,5 @@ end
 on_event("on_tick", on_normandie_tick)
 
 print("Normandie runtime loaded")
+
+return true

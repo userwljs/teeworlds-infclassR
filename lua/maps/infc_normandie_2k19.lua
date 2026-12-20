@@ -1,1 +1,1 @@
-require("maps/infc_normandie")
+require("./infc_normandie")

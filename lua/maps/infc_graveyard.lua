@@ -1,1 +1,1 @@
-require("survival_game")
+require("../survival_game")

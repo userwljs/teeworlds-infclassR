@@ -1,1 +1,1 @@
-require("runtime.hide_and_seek")
+require("../runtime/hide_and_seek")

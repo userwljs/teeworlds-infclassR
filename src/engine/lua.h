@@ -3,14 +3,16 @@
 
 #include "kernel.h"
 
+struct lua_State;
+
 class ILua : public IInterface
 {
 	MACRO_INTERFACE("lua")
 protected:
-	class lua_State *m_pLuaState{};
+	lua_State *m_pLuaState{};
 
 public:
-	virtual class lua_State *GetLuaState() { return m_pLuaState; }
+	virtual lua_State *GetLuaState() { return m_pLuaState; }
 
 	virtual void Init() = 0;
 	virtual void StartupLua() = 0;

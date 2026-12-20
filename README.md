@@ -24,7 +24,6 @@ apt install -y \
     zlib1g-dev \
     ninja-build \
     libmaxminddb-dev \
-    libluajit-5.1-dev \
     libsodium-dev \
     git \
     ca-certificates \
@@ -41,7 +40,6 @@ apt install -y \
 - zlib (needed to read the map files)
 - libsodium
 - OpenSSL (needed for accounts)
-- LuaJIT
 
 You also need a build toolchain, such as GCC and Ninja, or MSVC. The compiler must support C++20.
 
