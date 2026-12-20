@@ -28,25 +28,8 @@
 class CLuaBinding
 {
 public:
-	static int LuaListdirCallback(const char *name, int is_dir, int dir_type, void *user);
-	struct LuaListdirCallbackParams
-	{
-		lua_State *L;
-		char aCallbackFunc[128];
-
-		LuaListdirCallbackParams(lua_State *l, const char *pCB) : L(l)
-		{
-			str_copy(aCallbackFunc, pCB, sizeof(aCallbackFunc));
-		}
-	};
 	// global namespace
 	static int LuaPrintOverride(lua_State *L);
-	static int LuaStrIsNetAddr(lua_State *L);
-
-	/** @LuaFunc @code int Listdir(const char *pDir, LUA_FS_LISTDIR_CALLBACK *pFCallback)@endcode
-	 * @typedef @code int (*LUA_FS_LISTDIR_CALLBACK)(const char *name, int is_dir);@endcode
-	 */
-	static int LuaListdir(lua_State *L);
 };
 
 struct CConfigProperties

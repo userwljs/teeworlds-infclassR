@@ -218,7 +218,6 @@ void CLua::RegisterLuaBindings()
 
 	// register everything
 	lua_register(L, "print", CLuaBinding::LuaPrintOverride);
-	lua_register(L, "Listdir", CLuaBinding::LuaListdir); // TODO: get rid of me
 
 	luabridge::getGlobalNamespace(L)
 		.beginNamespace("EWeapon")
