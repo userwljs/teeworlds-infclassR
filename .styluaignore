@@ -1,0 +1,2 @@
+lua/*.d.luau
+lua/**/*.d.luau

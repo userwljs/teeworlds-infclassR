@@ -1,27 +1,39 @@
--- Snippet for LSP:
-if false then
-    infclass = require("./library/Infclass")
-    Game = infclass.Game
-    Config = infclass.Config
-end
+local base = require("./runtime/base")
+local callbacks = require("./runtime/callbacks")
+local Host = require("./library/Host")
 
-Submod.SurvivalGame = "survival"
-active_submod = Submod.SurvivalGame
+local DebugLevel1 = 1
 
-DebugLevel1 = 1
+local SurvivalGame = {
+    difficulty_level = 0,
+    players = 0,
+    current_wave = 0,
+    hp_multiplier = 1,
+    max_drop_level = 2,
+    witch_id = nil,
+    witch_spawned_waves = 0,
+    witch_next_check_time = nil,
+    default_tweaks = nil,
+    tag_witch = "witch",
+    old_config = {},
+    spawn_zones = nil,
+    witch_prev_spawn_time = nil,
+    witch_hp_rate = nil,
+}
 
-function dbg_msg(level, text)
-    if debug_messages_target ~= nil then
-        Game.Context:SendChatTarget(debug_messages_target, string.format("Lua: %s", text))
+local function dbg_msg(_level: number, text: string)
+    local target = debug_messages_target
+    if target ~= nil then
+        Game.Context:SendChatTarget(target, `Lua: {text}`)
     end
 end
 
-function add_tweak(bot_conf, tweak)
+local function add_tweak(bot_conf: SurvivalBotConfiguration, tweak: string)
     local tweaks = bot_conf:GetTweaks()
     tweaks:Add(tweak)
 end
 
-function get_seen_enemy_seconds_ago(player_id)
+local function get_seen_enemy_seconds_ago(player_id: number): number
     local bot_player = Game.Controller:GetBot(player_id)
     if bot_player == nil then
         return 1000
@@ -34,33 +46,13 @@ function get_seen_enemy_seconds_ago(player_id)
     return (current_tick - tick) / 50
 end
 
-if Survival_game_initialized == nil then
-    Survival_game_initialized = true
+base.active_submod = base.Submod.SurvivalGame
 
-    survival_difficulty_level = 0
-    survival_players = 0
-    Survival_current_wave = 0
-    survival_hp_multiplier = 1
-    survival_max_drop_level = 2
-    Survival_witch_id = nil
-    Survival_witch_spawned_waves = 0
-    Survival_witch_next_check_time = nil
-
-    survival_default_tweaks = nil
-
-    Survival_tag_witch = "witch"
-
-    OldConfig = {}
-
-    Survival_spawn_zones = nil
-end
-
----@return SurvivalBotConfiguration
-function add_bot_with_tweaks(wave, player_class)
+local function add_bot_with_tweaks(wave: number, player_class: string): SurvivalBotConfiguration
     local bot_conf = Game.Controller:SurvivalAddBot(wave, player_class)
-    if survival_default_tweaks ~= nil then
+    if SurvivalGame.default_tweaks ~= nil then
         local tweaks = bot_conf:GetTweaks()
-        for i, default_tweak in ipairs(survival_default_tweaks) do
+        for _, default_tweak in SurvivalGame.default_tweaks do
             tweaks:Add(default_tweak)
         end
     end
@@ -68,51 +60,45 @@ function add_bot_with_tweaks(wave, player_class)
     return bot_conf
 end
 
----@return SurvivalBotConfiguration
-function add_normal_infected(wave, player_class)
+local function add_normal_infected(wave: number, player_class: string): SurvivalBotConfiguration
     local bot_conf = add_bot_with_tweaks(wave, player_class)
-    bot_conf.HP = 10 * survival_hp_multiplier
+    bot_conf.HP = 10 * SurvivalGame.hp_multiplier
     return bot_conf
 end
 
----@return SurvivalBotConfiguration
-function add_boss_infected(wave, player_class)
+local function add_boss_infected(wave: number, player_class: string): SurvivalBotConfiguration
     local bot_conf = Game.Controller:SurvivalAddBot(wave, player_class)
     bot_conf.Tag = "boss"
     bot_conf.Lives = 1
     return bot_conf
 end
 
----@param wave number
----@param player_class string
----@param witch_id number
----@return SurvivalBotConfiguration
-function add_witch_infected(wave, player_class, witch_id)
+local function add_witch_infected(wave: number, player_class: string, witch_id: number): SurvivalBotConfiguration
     local bot_conf = add_bot_with_tweaks(wave, player_class)
-    bot_conf.HP = 10 * survival_hp_multiplier
+    bot_conf.HP = 10 * SurvivalGame.hp_multiplier
     bot_conf.SpawnWitchId = witch_id
     bot_conf.Lives = 1
     return bot_conf
 end
 
-function setup_wave1()
-    print("Setup wave1 with difficulty", survival_difficulty_level)
+local function setup_wave1()
+    print("Setup wave1 with difficulty", SurvivalGame.difficulty_level)
     local wave = 1
     local bot_conf = nil
     local next_spawn_second
     local next_spawn_lives = Config.inf_bot_lives
 
-    for i = 1, 4 do
+    for _ = 1, 4 do
         bot_conf = add_normal_infected(wave, "bat")
     end
 
-    if survival_difficulty_level >= 4 then
-        for i = 1, 2 do
+    if SurvivalGame.difficulty_level >= 4 then
+        for _ = 1, 2 do
             bot_conf = add_normal_infected(wave, "bat")
             bot_conf.SpawnSecond = 5
         end
-        if survival_difficulty_level >= 5 then
-            for i = 1, 2 do
+        if SurvivalGame.difficulty_level >= 5 then
+            for _ = 1, 2 do
                 bot_conf = add_normal_infected(wave, "bat")
                 bot_conf.SpawnSecond = 7
                 -- Limit the number of the late boring bats by 4
@@ -121,51 +107,51 @@ function setup_wave1()
         end
     else
         -- 1-3 players
-        for i = 1, 2 do
+        for _ = 1, 2 do
             bot_conf = add_normal_infected(wave, "bat")
             bot_conf.SpawnSecond = 10
         end
     end
 
-    if survival_difficulty_level >= 5 then
+    if SurvivalGame.difficulty_level >= 5 then
         -- Spawn extra strong bats
-        local bat_hp = 60 + 20 * (survival_difficulty_level - 4)
+        local bat_hp = 60 + 20 * (SurvivalGame.difficulty_level - 4)
         -- lvl5 - 80hp
         -- lvl6 - 100hp
 
-        for i = 1, 2 do
+        for _ = 1, 2 do
             bot_conf = add_normal_infected(wave, "bat")
             bot_conf.SpawnSecond = 10
             bot_conf.Lives = 1
-            bot_conf.HP = bat_hp * survival_hp_multiplier
+            bot_conf.HP = bat_hp * SurvivalGame.hp_multiplier
         end
 
         -- Reduce the number of the late boring bats:
         next_spawn_lives = 2
     end
 
-    if survival_difficulty_level <= 2 then
+    if SurvivalGame.difficulty_level <= 2 then
         next_spawn_second = 20
     else
         next_spawn_second = 12
     end
 
-    for i = 1, 4 do
+    for _ = 1, 4 do
         bot_conf = add_normal_infected(wave, "bat")
         bot_conf.SpawnSecond = next_spawn_second
         bot_conf.Lives = next_spawn_lives
     end
 end
 
-function setup_wave2()
-    print("Setup wave2 with difficulty", survival_difficulty_level)
+local function setup_wave2()
+    print("Setup wave2 with difficulty", SurvivalGame.difficulty_level)
     local wave = 2
     local bot_conf = nil
 
     bot_conf = add_normal_infected(wave, "smoker")
     bot_conf = add_normal_infected(wave, "voodoo")
 
-    if survival_difficulty_level > 1 then
+    if SurvivalGame.difficulty_level > 1 then
         for i = 1, 2 do
             bot_conf = add_normal_infected(wave, "spider")
             bot_conf.SpawnSecond = 2 + i * 0.2
@@ -188,25 +174,25 @@ function setup_wave2()
     local lvl6_slugs = { 7, 10, 12, 15, 17, 20 }
     local slugs_spawns = { lvl1_slugs, lvl2_slugs, lvl3_slugs, lvl4_slugs, lvl5_slugs, lvl6_slugs }
 
-    for i, slug_spawn_time in ipairs(slugs_spawns[survival_difficulty_level]) do
+    for _, slug_spawn_time in slugs_spawns[SurvivalGame.difficulty_level] do
         bot_conf = add_normal_infected(wave, "slug")
         bot_conf.SpawnSecond = slug_spawn_time
     end
 
     bot_conf = add_boss_infected(wave, "spider")
-    bot_conf.SpawnSecond = 25 - survival_difficulty_level
+    bot_conf.SpawnSecond = 25 - SurvivalGame.difficulty_level
 
     local boss_hp = { 60, 80, 120, 180, 240, 240 }
 
-    bot_conf.HP = boss_hp[survival_difficulty_level] * survival_hp_multiplier
+    bot_conf.HP = boss_hp[SurvivalGame.difficulty_level] * SurvivalGame.hp_multiplier
     bot_conf.DropLevel = 1
     add_tweak(bot_conf, "threat-aware")
     add_tweak(bot_conf, "strong-hook")
     add_tweak(bot_conf, "can-flee")
 end
 
-function setup_wave3()
-    print("Setup wave3 with difficulty", survival_difficulty_level)
+local function setup_wave3()
+    print("Setup wave3 with difficulty", SurvivalGame.difficulty_level)
     local wave = 3
     local bot_conf = nil
 
@@ -222,7 +208,7 @@ function setup_wave3()
     bot_conf.SpawnSecond = 5
 
     local ghost_lives = 2
-    if survival_difficulty_level > 1 then
+    if SurvivalGame.difficulty_level > 1 then
         ghost_lives = 3
     end
 
@@ -244,14 +230,14 @@ function setup_wave3()
 
     local boss_hp = { 80, 120, 180, 220, 240, 240 }
     local spawns = 1
-    if survival_difficulty_level >= 6 then
+    if SurvivalGame.difficulty_level >= 6 then
         spawns = 2
     end
 
-    for i = 1, spawns do
+    for _ = 1, spawns do
         bot_conf = add_boss_infected(wave, "ghost")
         bot_conf.SpawnSecond = 20
-        bot_conf.HP = boss_hp[survival_difficulty_level] * survival_hp_multiplier
+        bot_conf.HP = boss_hp[SurvivalGame.difficulty_level] * SurvivalGame.hp_multiplier
         bot_conf.DropLevel = 1
         add_tweak(bot_conf, "threat-aware")
     end
@@ -265,21 +251,21 @@ function setup_wave3()
     end
 end
 
-function setup_wave4()
+local function setup_wave4()
     local wave = 4
     local bot_conf = nil
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "smoker")
         bot_conf = add_normal_infected(wave, "hunter")
     end
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = Game.Controller:SurvivalAddBot(wave, "spider")
     end
     bot_conf = add_normal_infected(wave, "slug")
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = Game.Controller:SurvivalAddBot(wave, "bat")
         bot_conf.SpawnSecond = 15
         add_tweak(bot_conf, "strong-hook")
@@ -288,13 +274,13 @@ function setup_wave4()
     bot_conf = add_boss_infected(wave, "witch")
     bot_conf.SpawnSecond = 20
     local boss_hp = { 80, 120, 180, 240, 300, 360 }
-    bot_conf.HP = boss_hp[survival_difficulty_level] * survival_hp_multiplier
+    bot_conf.HP = boss_hp[SurvivalGame.difficulty_level] * SurvivalGame.hp_multiplier
     bot_conf.DropLevel = 2
-    bot_conf.Tag = Survival_tag_witch
+    bot_conf.Tag = SurvivalGame.tag_witch
     add_tweak(bot_conf, "threat-aware")
 
-    if survival_difficulty_level > 1 then
-        local n = survival_difficulty_level - 1
+    if SurvivalGame.difficulty_level > 1 then
+        local n = SurvivalGame.difficulty_level - 1
         for i = 1, n do
             bot_conf = Game.Controller:SurvivalAddBot(wave, "bat")
             bot_conf.SpawnSecond = 20 + i * 0.2
@@ -304,27 +290,27 @@ function setup_wave4()
     end
 end
 
-function setup_wave5()
+local function setup_wave5()
     local wave = 5
     local bot_conf = nil
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "smoker")
         bot_conf = add_normal_infected(wave, "hunter")
         bot_conf = add_normal_infected(wave, "spider")
     end
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "slug")
     end
     bot_conf.RespawnInterval = 4
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "boomer")
     end
     bot_conf.RespawnInterval = 4
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "voodoo")
     end
     bot_conf.RespawnInterval = 4
@@ -340,54 +326,54 @@ function setup_wave5()
     local lvl7_ghouls = { 7, 10, 12, 15, 17, 20 }
     local ghoul_spawns = { lvl1_ghouls, lvl2_ghouls, lvl3_ghouls, lvl4_ghouls, lvl5_ghouls, lvl6_ghouls, lvl7_ghouls }
 
-    for i, ghoul_spawn_time in ipairs(ghoul_spawns[survival_difficulty_level]) do
+    for _, ghoul_spawn_time in ghoul_spawns[SurvivalGame.difficulty_level] do
         bot_conf = Game.Controller:SurvivalAddBot(wave, "ghoul")
         bot_conf.SpawnSecond = ghoul_spawn_time
-        bot_conf.HP = ghouls_hp[survival_difficulty_level] * survival_hp_multiplier
+        bot_conf.HP = ghouls_hp[SurvivalGame.difficulty_level] * SurvivalGame.hp_multiplier
         bot_conf.Lives = 1
     end
     -- Give a drop to the last ghoul
     bot_conf.DropLevel = 2
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "ghost")
         bot_conf.SpawnSecond = 20
     end
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "bat")
         bot_conf.SpawnSecond = 35
         bot_conf.HP = 4
     end
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "bat")
         bot_conf.SpawnSecond = 40
         bot_conf.HP = 4
     end
 end
 
-function setup_wave6()
+local function setup_wave6()
     local wave = 6
     local bot_conf = nil
 
-    local set_zone = do_nothing
+    local set_zone = base.do_nothing
 
-    if Survival_spawn_zones ~= nil then
-        local zones_count = table.getn(Survival_spawn_zones)
+    if SurvivalGame.spawn_zones ~= nil then
+        local zones_count = #SurvivalGame.spawn_zones
 
-        local zone = Survival_spawn_zones[math.random(1, zones_count)]
-        local spawns_count = table.getn(zone)
+        local zone = SurvivalGame.spawn_zones[math.random(1, zones_count)]
+        local spawns_count = #zone
 
-        set_zone = function(bot_conf)
+        set_zone = function(conf)
             local spawn_point_id = zone[math.random(1, spawns_count)]
-            bot_conf.SpawnPointId = spawn_point_id
+            conf.SpawnPointId = spawn_point_id
         end
     end
 
     local spawn_second = 1
-    local ghosts_count = 3 + survival_difficulty_level
-    for i = 1, ghosts_count do
+    local ghosts_count = 3 + SurvivalGame.difficulty_level
+    for _ = 1, ghosts_count do
         bot_conf = add_normal_infected(wave, "ghost")
         bot_conf.Lives = 2
         bot_conf.SpawnSecond = spawn_second
@@ -396,59 +382,59 @@ function setup_wave6()
         spawn_second = spawn_second + 0.1
     end
 
-    if survival_difficulty_level >= 4 then
-        for i = 1, 2 do
+    if SurvivalGame.difficulty_level >= 4 then
+        for _ = 1, 2 do
             bot_conf = add_normal_infected(wave, "smoker")
             bot_conf.SpawnSecond = 5
             bot_conf.Lives = 2
         end
-        for i = 1, 2 do
+        for _ = 1, 2 do
             bot_conf = add_normal_infected(wave, "spider")
             bot_conf.SpawnSecond = 5
             bot_conf.Lives = 2
         end
-        for i = 1, 2 do
+        for _ = 1, 2 do
             bot_conf = add_normal_infected(wave, "hunter")
             bot_conf.SpawnSecond = 5
             bot_conf.Lives = 2
         end
     end
 
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "slug")
         bot_conf.SpawnSecond = 10
         bot_conf.Lives = 2
     end
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "boomer")
         bot_conf.SpawnSecond = 10
         bot_conf.Lives = 2
     end
-    for i = 1, 2 do
+    for _ = 1, 2 do
         bot_conf = add_normal_infected(wave, "voodoo")
         bot_conf.SpawnSecond = 10
         bot_conf.Lives = 2
     end
 
-    local max_drop_level = survival_max_drop_level
+    local max_drop_level = SurvivalGame.max_drop_level
 
     local boss_hp = { 180, 240, 320, 520, 640, 720 }
     bot_conf = add_boss_infected(wave, "tank")
     bot_conf.SpawnSecond = 25
-    bot_conf.HP = boss_hp[survival_difficulty_level] * survival_hp_multiplier
+    bot_conf.HP = boss_hp[SurvivalGame.difficulty_level] * SurvivalGame.hp_multiplier
     bot_conf.DropLevel = max_drop_level
 
     local after_tank_sec = 50
 
-    if Survival_spawn_zones ~= nil then
-        local zones_count = table.getn(Survival_spawn_zones)
+    if SurvivalGame.spawn_zones ~= nil then
+        local zones_count = #SurvivalGame.spawn_zones
 
-        local zone = Survival_spawn_zones[math.random(1, zones_count)]
-        local spawns_count = table.getn(zone)
+        local zone = SurvivalGame.spawn_zones[math.random(1, zones_count)]
+        local spawns_count = #zone
 
-        set_zone = function(bot_conf)
+        set_zone = function(conf)
             local spawn_point_id = zone[math.random(1, spawns_count)]
-            bot_conf.SpawnPointId = spawn_point_id
+            conf.SpawnPointId = spawn_point_id
         end
     end
 
@@ -482,8 +468,8 @@ function setup_wave6()
         set_zone(bot_conf)
     end
 
-    if survival_difficulty_level >= 3 then
-        local n = survival_difficulty_level - 2
+    if SurvivalGame.difficulty_level >= 3 then
+        local n = SurvivalGame.difficulty_level - 2
         for i = 1, n do
             bot_conf = add_normal_infected(wave, "smoker")
             bot_conf.SpawnSecond = pre_witch_sec + 5 + i * 0.4
@@ -499,29 +485,27 @@ function setup_wave6()
         bot_conf = Game.Controller:SurvivalAddBot(wave, "witch")
         bot_conf.SpawnSecond = after_tank_sec + 2
         bot_conf.Lives = 1
-        bot_conf.HP = witch_hp[survival_difficulty_level] * survival_hp_multiplier
-        bot_conf.Tag = Survival_tag_witch
+        bot_conf.HP = witch_hp[SurvivalGame.difficulty_level] * SurvivalGame.hp_multiplier
+        bot_conf.Tag = SurvivalGame.tag_witch
         add_tweak(bot_conf, "threat-aware")
         add_tweak(bot_conf, "can-flee")
         set_zone(bot_conf)
     end
 end
 
----@return number
-function Survival_get_witch_horde_interval()
-    if Survival_current_wave < 5 then
+local function get_witch_horde_interval(): number
+    if SurvivalGame.current_wave < 5 then
         local intervals = { 10, 8, 7, 7, 6, 6, 5 }
-        return intervals[survival_difficulty_level]
+        return intervals[SurvivalGame.difficulty_level]
     end
 
     local intervals = { 6, 5, 4, 3, 2, 1, 1 }
-    return intervals[survival_difficulty_level]
+    return intervals[SurvivalGame.difficulty_level]
 end
 
----@param start_second number
-function Survival_spawn_initial_witch_wave(start_second, witch_id)
-    dbg_msg(DebugLevel1, "Survival_spawn_initial_witch_wave")
-    local wave = Survival_current_wave
+local function spawn_initial_witch_wave(start_second: number, witch_id)
+    dbg_msg(DebugLevel1, "spawn_initial_witch_wave")
+    local wave = SurvivalGame.current_wave
 
     local spawned_count = 0
 
@@ -533,15 +517,33 @@ function Survival_spawn_initial_witch_wave(start_second, witch_id)
     end
 
     local classes = {
-        "smoker", "smoker", "bat", "bat",
-        "hunter", "hunter", "voodoo", "voodoo",
-        "hunter", "smoker", "bat", "voodoo",
-        "spider", "spider", "smoker", "smoker",
-        "voodoo", "voodoo", "boomer", "boomer",
-        "slug", "slug", "bat", "bat",
+        "smoker",
+        "smoker",
+        "bat",
+        "bat",
+        "hunter",
+        "hunter",
+        "voodoo",
+        "voodoo",
+        "hunter",
+        "smoker",
+        "bat",
+        "voodoo",
+        "spider",
+        "spider",
+        "smoker",
+        "smoker",
+        "voodoo",
+        "voodoo",
+        "boomer",
+        "boomer",
+        "slug",
+        "slug",
+        "bat",
+        "bat",
     }
-    local wanted_count = survival_difficulty_level * 4
-    for i, infected_class in ipairs(classes) do
+    local wanted_count = SurvivalGame.difficulty_level * 4
+    for _, infected_class in classes do
         add_infected(infected_class)
         if spawned_count >= wanted_count then
             return
@@ -549,10 +551,9 @@ function Survival_spawn_initial_witch_wave(start_second, witch_id)
     end
 end
 
----@param start_second number
-function Survival_spawn_hit_witch_wave(start_second, witch_id)
-    dbg_msg(DebugLevel1, "Survival_spawn_hit_witch_wave")
-    local wave = Survival_current_wave
+local function spawn_hit_witch_wave(start_second: number, witch_id)
+    dbg_msg(DebugLevel1, "spawn_hit_witch_wave")
+    local wave = SurvivalGame.current_wave
 
     local spawned_count = 0
 
@@ -564,15 +565,33 @@ function Survival_spawn_hit_witch_wave(start_second, witch_id)
     end
 
     local classes = {
-        "smoker", "smoker", "bat", "bat",
-        "hunter", "hunter", "voodoo", "voodoo",
-        "hunter", "smoker", "bat", "voodoo",
-        "spider", "spider", "smoker", "smoker",
-        "voodoo", "voodoo", "boomer", "boomer",
-        "slug", "slug", "bat", "bat",
+        "smoker",
+        "smoker",
+        "bat",
+        "bat",
+        "hunter",
+        "hunter",
+        "voodoo",
+        "voodoo",
+        "hunter",
+        "smoker",
+        "bat",
+        "voodoo",
+        "spider",
+        "spider",
+        "smoker",
+        "smoker",
+        "voodoo",
+        "voodoo",
+        "boomer",
+        "boomer",
+        "slug",
+        "slug",
+        "bat",
+        "bat",
     }
-    local wanted_count = survival_difficulty_level * 2
-    for i, infected_class in ipairs(classes) do
+    local wanted_count = SurvivalGame.difficulty_level * 2
+    for _, infected_class in classes do
         add_infected(infected_class)
         if spawned_count >= wanted_count then
             return
@@ -580,10 +599,9 @@ function Survival_spawn_hit_witch_wave(start_second, witch_id)
     end
 end
 
----@param start_second number
-function Survival_spawn_severely_hit_witch_wave(start_second, witch_id)
-    dbg_msg(DebugLevel1, "Survival_spawn_severely_hit_witch_wave")
-    local wave = Survival_current_wave
+local function spawn_severely_hit_witch_wave(start_second: number, witch_id)
+    dbg_msg(DebugLevel1, "spawn_severely_hit_witch_wave")
+    local wave = SurvivalGame.current_wave
 
     local spawned_count = 0
 
@@ -595,15 +613,33 @@ function Survival_spawn_severely_hit_witch_wave(start_second, witch_id)
     end
 
     local classes = {
-        "smoker", "smoker", "bat", "bat",
-        "hunter", "hunter", "voodoo", "voodoo",
-        "hunter", "smoker", "bat", "voodoo",
-        "spider", "spider", "smoker", "smoker",
-        "voodoo", "voodoo", "boomer", "boomer",
-        "slug", "slug", "bat", "bat",
+        "smoker",
+        "smoker",
+        "bat",
+        "bat",
+        "hunter",
+        "hunter",
+        "voodoo",
+        "voodoo",
+        "hunter",
+        "smoker",
+        "bat",
+        "voodoo",
+        "spider",
+        "spider",
+        "smoker",
+        "smoker",
+        "voodoo",
+        "voodoo",
+        "boomer",
+        "boomer",
+        "slug",
+        "slug",
+        "bat",
+        "bat",
     }
-    local wanted_count = survival_difficulty_level * 3
-    for i, infected_class in ipairs(classes) do
+    local wanted_count = SurvivalGame.difficulty_level * 3
+    for _, infected_class in classes do
         add_infected(infected_class)
         if spawned_count >= wanted_count then
             return
@@ -611,10 +647,9 @@ function Survival_spawn_severely_hit_witch_wave(start_second, witch_id)
     end
 end
 
----@param start_second number
-function Survival_spawn_critical_hp_witch_wave(start_second, witch_id)
-    dbg_msg(DebugLevel1, "Survival_spawn_critical_hp_witch_wave")
-    local wave = Survival_current_wave
+local function spawn_critical_hp_witch_wave(start_second: number, witch_id)
+    dbg_msg(DebugLevel1, "spawn_critical_hp_witch_wave")
+    local wave = SurvivalGame.current_wave
 
     local spawned_count = 0
 
@@ -626,21 +661,39 @@ function Survival_spawn_critical_hp_witch_wave(start_second, witch_id)
     end
 
     local classes = {
-        "bat", "bat", "bat", "bat",
-        "boomer", "boomer", "boomer", "boomer",
-        "ghoul", "ghoul", "slug", "slug",
-        "ghost", "ghost", "ghost", "ghost",
-        "slug", "ghost", "ghost", "ghost",
-        "ghost", "ghost", "ghost", "ghost",
+        "bat",
+        "bat",
+        "bat",
+        "bat",
+        "boomer",
+        "boomer",
+        "boomer",
+        "boomer",
+        "ghoul",
+        "ghoul",
+        "slug",
+        "slug",
+        "ghost",
+        "ghost",
+        "ghost",
+        "ghost",
+        "slug",
+        "ghost",
+        "ghost",
+        "ghost",
+        "ghost",
+        "ghost",
+        "ghost",
+        "ghost",
     }
-    local wanted_count = survival_difficulty_level * 4
-    for i, infected_class in ipairs(classes) do
+    local wanted_count = SurvivalGame.difficulty_level * 4
+    for i, infected_class in classes do
         local bot_conf = add_infected(infected_class)
         if i > 4 then
             bot_conf.SpawnSecond = start_second + i * 0.1
         end
         if bot_conf.Class == "ghoul" then
-            bot_conf.HP = survival_difficulty_level * 10
+            bot_conf.HP = SurvivalGame.difficulty_level * 10
             bot_conf.SpawnSecond = start_second + 3 + i * 0.1
         end
         if spawned_count >= wanted_count then
@@ -650,80 +703,79 @@ function Survival_spawn_critical_hp_witch_wave(start_second, witch_id)
 end
 
 -- Check the witch status and maybe spawn a wave
-function Survival_check_the_witch(witch_id)
+local function check_the_witch(witch_id: number)
     dbg_msg(DebugLevel1, "Checking the witch")
     local start_second = Game.Controller:GetSecondsAfterInfection() + 0.125
-    if Survival_witch_prev_spawn_time == nil then
-        Survival_spawn_initial_witch_wave(start_second, witch_id)
-        Survival_witch_prev_spawn_time = start_second
+    if SurvivalGame.witch_prev_spawn_time == nil then
+        spawn_initial_witch_wave(start_second, witch_id)
+        SurvivalGame.witch_prev_spawn_time = start_second
         return
     end
 
-    local witch_hp_rate = get_character_hp_rate(witch_id)
-    if Survival_current_wave < 5 then
-        if Survival_witch_hp_rate > 0.4 and witch_hp_rate <= 0.4 then
-            Survival_spawn_severely_hit_witch_wave(start_second, witch_id)
-            Survival_witch_prev_spawn_time = start_second
-            Survival_witch_hp_rate = witch_hp_rate
+    local witch_hp_rate = base.get_character_hp_rate(witch_id)
+    if SurvivalGame.current_wave < 5 then
+        if SurvivalGame.witch_hp_rate > 0.4 and witch_hp_rate <= 0.4 then
+            spawn_severely_hit_witch_wave(start_second, witch_id)
+            SurvivalGame.witch_prev_spawn_time = start_second
+            SurvivalGame.witch_hp_rate = witch_hp_rate
             return
         end
     else
-        if Survival_witch_hp_rate > 0.6 and witch_hp_rate <= 0.6 then
-            Survival_spawn_severely_hit_witch_wave(start_second, witch_id)
-            Survival_witch_prev_spawn_time = start_second
-            Survival_witch_hp_rate = witch_hp_rate
+        if SurvivalGame.witch_hp_rate > 0.6 and witch_hp_rate <= 0.6 then
+            spawn_severely_hit_witch_wave(start_second, witch_id)
+            SurvivalGame.witch_prev_spawn_time = start_second
+            SurvivalGame.witch_hp_rate = witch_hp_rate
             return
         end
-        if Survival_witch_hp_rate > 0.25 and witch_hp_rate <= 0.25 then
-            Survival_spawn_critical_hp_witch_wave(start_second, witch_id)
-            Survival_witch_prev_spawn_time = start_second
-            Survival_witch_hp_rate = witch_hp_rate
+        if SurvivalGame.witch_hp_rate > 0.25 and witch_hp_rate <= 0.25 then
+            spawn_critical_hp_witch_wave(start_second, witch_id)
+            SurvivalGame.witch_prev_spawn_time = start_second
+            SurvivalGame.witch_hp_rate = witch_hp_rate
             return
         end
     end
 
-    local interval = Survival_get_witch_horde_interval()
-    if start_second > Survival_witch_prev_spawn_time + interval then
-        local damaged = witch_hp_rate < Survival_witch_hp_rate
+    local interval = get_witch_horde_interval()
+    if start_second > SurvivalGame.witch_prev_spawn_time + interval then
+        local damaged = witch_hp_rate < SurvivalGame.witch_hp_rate
         local seen_enemy = get_seen_enemy_seconds_ago(witch_id) < 1.0
         if damaged or seen_enemy then
-            Survival_spawn_hit_witch_wave(start_second, witch_id)
-            Survival_witch_prev_spawn_time = start_second
-            Survival_witch_hp_rate = witch_hp_rate
+            spawn_hit_witch_wave(start_second, witch_id)
+            SurvivalGame.witch_prev_spawn_time = start_second
+            SurvivalGame.witch_hp_rate = witch_hp_rate
         end
     end
 end
 
-function Survival_schedule_next_witch_check()
-    Survival_witch_next_check_time = Game.Controller:GetSecondsAfterInfection() + 0.5
+local function schedule_next_witch_check()
+    SurvivalGame.witch_next_check_time = Game.Controller:GetSecondsAfterInfection() + 0.5
 end
 
-function on_control_point_effect(control_point)
+local function on_control_point_effect(control_point: CControlPoint)
     if control_point:IsInfected() then
         return
     end
-    ---@param character CIcCharacter
-    local function give_bonus(character)
+    local function give_bonus(character: CIcCharacter)
         character:GiveArmor(2, -1)
     end
-    for_each_human_character(give_bonus)
+    base.for_each_human_character(give_bonus)
 end
 
-function update_difficulty()
-    survival_default_tweaks = nil
-    if survival_difficulty_level <= 4 then
-        survival_default_tweaks = { "weak-hook" }
+local function update_difficulty()
+    SurvivalGame.default_tweaks = nil
+    if SurvivalGame.difficulty_level <= 4 then
+        SurvivalGame.default_tweaks = { "weak-hook" }
     end
 
-    if survival_difficulty_level <= 2 then
+    if SurvivalGame.difficulty_level <= 2 then
         Config.inf_bot_lives = 2
         Config.inf_survival_infected_spawning_delay = 5
         Config.inf_stunning_hammer_duration = 0.5
-    elseif survival_difficulty_level == 3 then
+    elseif SurvivalGame.difficulty_level == 3 then
         Config.inf_bot_lives = 3
         Config.inf_survival_infected_spawning_delay = 4
         Config.inf_stunning_hammer_duration = 0.75
-    elseif survival_difficulty_level == 4 then
+    elseif SurvivalGame.difficulty_level == 4 then
         Config.inf_bot_lives = 4
         Config.inf_survival_infected_spawning_delay = 4
         Config.inf_stunning_hammer_duration = 0.85
@@ -733,7 +785,7 @@ function update_difficulty()
         Config.inf_stunning_hammer_duration = 1.0
     end
 
-    if survival_difficulty_level <= 3 then
+    if SurvivalGame.difficulty_level <= 3 then
         Config.inf_hive_hooks = 2
     else
         Config.inf_hive_hooks = 3
@@ -742,14 +794,14 @@ function update_difficulty()
     local game_conf = Game.Controller:SurvivalGetGameConfiguration()
     game_conf.Hardmode = false
 
-    if survival_difficulty_level >= 6 then
-        survival_max_drop_level = 3
+    if SurvivalGame.difficulty_level >= 6 then
+        SurvivalGame.max_drop_level = 3
     else
-        survival_max_drop_level = 2
+        SurvivalGame.max_drop_level = 2
     end
 end
 
-function setup_wave_n(wave_number)
+local function setup_wave(wave_number: number)
     if wave_number == 1 then
         setup_wave1()
     elseif wave_number == 2 then
@@ -765,27 +817,27 @@ function setup_wave_n(wave_number)
     end
 end
 
-function setup_this_wave()
-    setup_wave_n(Survival_current_wave)
+local function setup_this_wave()
+    setup_wave(SurvivalGame.current_wave)
 end
 
-function Survival_on_tick()
+local function on_tick()
     local tick = Game.Server.Tick
     if (tick + 1) == Game.Controller.InfectionStartTick then
-        Survival_current_wave = Survival_current_wave + 1
+        SurvivalGame.current_wave = SurvivalGame.current_wave + 1
         setup_this_wave()
     end
 
     local current_second = Game.Controller:GetSecondsAfterInfection()
-    if Survival_witch_next_check_time ~= nil then
-        if current_second >= Survival_witch_next_check_time then
-            Survival_check_the_witch(Survival_witch_id)
-            Survival_schedule_next_witch_check()
+    if SurvivalGame.witch_next_check_time ~= nil then
+        if current_second >= SurvivalGame.witch_next_check_time then
+            check_the_witch(SurvivalGame.witch_id)
+            schedule_next_witch_check()
         end
     end
 end
 
-function Survival_on_character_spawned(player_id, spawn_type)
+local function on_character_spawned(player_id: number, _spawn_type: string)
     local spawned_character = Game.Controller:GetCharacter(player_id)
     if spawned_character == nil then
         return
@@ -796,33 +848,33 @@ function Survival_on_character_spawned(player_id, spawn_type)
     end
 
     local spawned_player = Game.Controller:GetPlayer(player_id)
-    if spawned_player.Tag == Survival_tag_witch then
-        Survival_witch_id = player_id
-        Survival_witch_prev_spawn_time = nil
-        Survival_witch_hp_rate = 1
-        Survival_check_the_witch(Survival_witch_id)
-        Survival_schedule_next_witch_check()
+    if spawned_player.Tag == SurvivalGame.tag_witch then
+        SurvivalGame.witch_id = player_id
+        SurvivalGame.witch_prev_spawn_time = nil
+        SurvivalGame.witch_hp_rate = 1
+        check_the_witch(SurvivalGame.witch_id)
+        schedule_next_witch_check()
     end
 end
 
-function Survival_on_character_death(victim_id, killer_id, weapon_str)
-    if victim_id == Survival_witch_id then
-        Survival_witch_next_check_time = nil
+local function on_character_death(victim_id: number, _killer_id: number, _weapon_str: string)
+    if victim_id == SurvivalGame.witch_id then
+        SurvivalGame.witch_next_check_time = nil
     end
 end
 
-function Survival_set_difficulty(base_difficulty, hp_multiplier)
-    survival_difficulty_level = base_difficulty
-    survival_hp_multiplier = hp_multiplier
+local function set_difficulty(base_difficulty: number, hp_multiplier: number)
+    SurvivalGame.difficulty_level = base_difficulty
+    SurvivalGame.hp_multiplier = hp_multiplier
 
     update_difficulty()
 end
 
-function start_survival_game(base_difficulty, hp_multiplier)
+local function start_game(base_difficulty: number, hp_multiplier: number)
     local game_conf = Game.Controller:SurvivalGetGameConfiguration()
     game_conf:Reset()
 
-    Survival_set_difficulty(base_difficulty, hp_multiplier)
+    set_difficulty(base_difficulty, hp_multiplier)
 
     Game.Controller:SurvivalAddWave(1, "The Meeting")
     Game.Controller:SurvivalAddWave(2, "The Green Smoke")
@@ -831,29 +883,28 @@ function start_survival_game(base_difficulty, hp_multiplier)
     Game.Controller:SurvivalAddWave(5, "The Tomato")
     Game.Controller:SurvivalAddWave(6, "The Goodbye")
 
-    Survival_current_wave = 0
+    SurvivalGame.current_wave = 0
 
     Game.Controller:PrepareSurvival()
     Game.Controller:QueueRound("survival")
     Game.Controller:DoWarmup(3)
-    Game.Context:SendChatTarget(-1,
-        string.format("Starting survival game (difficulty %d)", survival_difficulty_level))
+    Game.Context:SendChatTarget(-1, `Starting survival game (difficulty {SurvivalGame.difficulty_level})`)
 end
 
-function start_survival_auto()
+local function start_auto()
     local players_number = Game.Controller:GetPlayersNumber()
     local total = players_number.Humans + players_number.Infected
 
-    survival_players = total
+    SurvivalGame.players = total
 
-    start_survival_game(survival_players)
+    start_game(SurvivalGame.players, 1)
 end
 
-function survival_init()
-    OldConfig.inf_enable_tranquilizer_rifle = Config.inf_enable_tranquilizer_rifle
-    OldConfig.inf_tranquilizer_dose = Config.inf_tranquilizer_dose
-    OldConfig.inf_proba_spawn_near_witch = Config.inf_proba_spawn_near_witch
-    OldConfig.inf_stunning_hammer_duration = Config.inf_stunning_hammer_duration
+local function init_config()
+    SurvivalGame.old_config.inf_enable_tranquilizer_rifle = Config.inf_enable_tranquilizer_rifle
+    SurvivalGame.old_config.inf_tranquilizer_dose = Config.inf_tranquilizer_dose
+    SurvivalGame.old_config.inf_proba_spawn_near_witch = Config.inf_proba_spawn_near_witch
+    SurvivalGame.old_config.inf_stunning_hammer_duration = Config.inf_stunning_hammer_duration
 
     Config.inf_enable_tranquilizer_rifle = 1
     Config.inf_tranquilizer_dose = 7.5
@@ -867,27 +918,26 @@ function survival_init()
     Config.sv_vote_spectate = 1
 end
 
----@param reason string
-function Survival_on_round_end(reason)
+local function on_round_end(reason: string)
     if reason ~= "finished" then
         return
     end
 
-    if Survival_current_wave == 6 then
+    if SurvivalGame.current_wave == 6 then
         return
     end
 
-
-    ---@param character CIcCharacter
-    local function give_bonus(character)
+    local function give_bonus(character: CIcCharacter)
         local gain = { 10, 8, 6, 4, 2, 2 }
-        character:IncreaseOverallHp(gain[survival_difficulty_level])
+        character:IncreaseOverallHp(gain[SurvivalGame.difficulty_level])
     end
-    for_each_human_character(give_bonus)
+    base.for_each_human_character(give_bonus)
 end
 
-function Survival_on_shutdown()
-    for key, value in pairs(OldConfig) do
+local remove_votes
+
+local function on_shutdown()
+    for key, value in SurvivalGame.old_config do
         Config[key] = value
     end
 
@@ -898,68 +948,68 @@ function Survival_on_shutdown()
 
     Config.sv_vote_spectate = 0
 
-    survival_remove_votes()
+    remove_votes()
 end
 
-function Survival_init()
-    Survival_initialized = true
-    survival_init()
+local function init()
+    init_config()
 
-    on_event("on_tick", Survival_on_tick)
-    on_event("on_round_end", Survival_on_round_end)
-    on_event("on_shutdown", Survival_on_shutdown)
-    on_event("on_character_spawned", Survival_on_character_spawned)
-    on_event("on_character_death", Survival_on_character_death)
+    callbacks.on_event("on_tick", on_tick)
+    callbacks.on_event("on_round_end", on_round_end)
+    callbacks.on_event("on_shutdown", on_shutdown)
+    callbacks.on_event("on_character_spawned", on_character_spawned)
+    callbacks.on_event("on_character_death", on_character_death)
+    callbacks.on_event("on_control_point_effect", on_control_point_effect)
 end
 
-if Survival_initialized == nil then
-    Survival_init()
-end
-
-function survival_remove_votes()
+remove_votes = function()
     for i = 1, 6 do
-        local vote_command = string.format("lua start_survival_game(%d, 1)", i)
+        local vote_command = `lua start_survival_game({i}, 1)`
         Game.Context:RemoveVote(vote_command)
     end
     for i = 1, 6 do
-        local vote_command = string.format("lua start_survival_game(%d, 2)", i)
+        local vote_command = `lua start_survival_game({i}, 2)`
         Game.Context:RemoveVote(vote_command)
     end
 end
 
----@param difficulty number
----@param multiplier number
----@return string
-function Get_vote_name(difficulty, multiplier)
+local function get_vote_name(difficulty: number, multiplier: number): string
     if multiplier == 1 then
-        return string.format("Start survival (difficulty %d)", difficulty)
+        return `Start survival (difficulty {difficulty})`
     else
-        return string.format("Start survival (difficulty %d, %dx HP)", difficulty, multiplier)
+        return `Start survival (difficulty {difficulty}, {multiplier}x HP)`
     end
 end
 
-function survival_setup_votes()
+local function setup_votes()
     local vote_index = 0
     local multiplier = 1
     for i = 1, 6 do
-        local vote_name = Get_vote_name(i, multiplier)
-        local vote_command = string.format("lua start_survival_game(%d, %d)", i, multiplier)
+        local vote_name = get_vote_name(i, multiplier)
+        local vote_command = `lua start_survival_game({i}, {multiplier})`
         Game.Context:RemoveVote(vote_command)
         Game.Context:InsertVote(vote_index, vote_name, vote_command)
         vote_index = vote_index + 1
     end
     multiplier = 2
     for i = 4, 6 do
-        local vote_name = Get_vote_name(i, multiplier)
-        local vote_command = string.format("lua start_survival_game(%d, %d)", i, multiplier)
+        local vote_name = get_vote_name(i, multiplier)
+        local vote_command = `lua start_survival_game({i}, {multiplier})`
         Game.Context:RemoveVote(vote_command)
         Game.Context:InsertVote(vote_index, vote_name, vote_command)
         vote_index = vote_index + 1
     end
 end
 
+Host.export("start_survival_game", start_game)
+SurvivalGame.add_bot_with_tweaks = add_bot_with_tweaks
+SurvivalGame.start_game = start_game
+SurvivalGame.start_auto = start_auto
+
+init()
+
 print("Survival Game runtime loaded")
 
-survival_setup_votes()
+setup_votes()
 
-return true
+return SurvivalGame

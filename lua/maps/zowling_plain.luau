@@ -1,3 +1,3 @@
-require("../runtime/zowling")
+local zowling = require("../runtime/zowling")
 
-laser_top_left = vec2(53 * 32, 10 * 32)
+zowling.laser_top_left = vec2(53 * 32, 10 * 32)

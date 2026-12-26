@@ -7,12 +7,12 @@ Consts.Team.RED = 0
 Consts.Team.BLUE = 1
 
 Consts.PlayerFlag = {}
-Consts.PlayerFlag.PLAYING = 1 << 0
-Consts.PlayerFlag.IN_MENU = 1 << 1
-Consts.PlayerFlag.CHATTING = 1 << 2
-Consts.PlayerFlag.SCOREBOARD = 1 << 3
-Consts.PlayerFlag.AIM = 1 << 4
-Consts.PlayerFlag.SPEC_CAM = 1 << 5
+Consts.PlayerFlag.PLAYING = bit32.lshift(1, 0)
+Consts.PlayerFlag.IN_MENU = bit32.lshift(1, 1)
+Consts.PlayerFlag.CHATTING = bit32.lshift(1, 2)
+Consts.PlayerFlag.SCOREBOARD = bit32.lshift(1, 3)
+Consts.PlayerFlag.AIM = bit32.lshift(1, 4)
+Consts.PlayerFlag.SPEC_CAM = bit32.lshift(1, 5)
 
 Consts.KillWeapon = {}
 --- team switching etc

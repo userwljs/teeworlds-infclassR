@@ -1,0 +1,7 @@
+{
+    "luau-lsp.platform.type": "standard",
+    "luau-lsp.types.definitionFiles": [
+        "lua/definitions.d.luau",
+        "lua/config.d.luau"
+    ]
+}
