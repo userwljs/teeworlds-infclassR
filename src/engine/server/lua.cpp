@@ -98,8 +98,8 @@ static std::string LuaRequireNormalizePath(const std::string &Path)
 
 static std::string LuaRequireStripExtension(const std::string &Path)
 {
-	if(Path.size() >= 4 && Path.compare(Path.size() - 4, 4, ".lua") == 0)
-		return Path.substr(0, Path.size() - 4);
+	if(Path.size() >= 5 && Path.compare(Path.size() - 5, 5, ".luau") == 0)
+		return Path.substr(0, Path.size() - 5);
 	return Path;
 }
 
@@ -120,7 +120,7 @@ static ELuaRequireResolution LuaRequireResolve(SLuaRequireContext *pCtx)
 	const std::string &ModulePath = pCtx->m_ModulePath;
 	if(!ModulePath.empty())
 	{
-		for(const char *pSuffix : {".lua"})
+		for(const char *pSuffix : {".luau"})
 		{
 			const std::string Candidate = ModulePath + pSuffix;
 			if(pCtx->m_pStorage->FileExists(Candidate.c_str(), IStorage::TYPE_ALL))
@@ -135,7 +135,7 @@ static ELuaRequireResolution LuaRequireResolve(SLuaRequireContext *pCtx)
 	const std::string Directory = ModulePath.empty() ? "." : ModulePath;
 	if(pCtx->m_pStorage->FolderExists(Directory.c_str(), IStorage::TYPE_ALL))
 	{
-		for(const char *pInitSuffix : {"/init.lua"})
+		for(const char *pInitSuffix : {"/init.luau"})
 		{
 			const std::string Candidate = ModulePath + pInitSuffix;
 			if(pCtx->m_pStorage->FileExists(Candidate.c_str(), IStorage::TYPE_ALL))
@@ -178,7 +178,7 @@ static luarequire_NavigateResult LuaRequireReset(lua_State *L, void *pCtxVoid, c
 	if(!ChunkName.empty() && ChunkName[0] == '@')
 		ChunkName.erase(0, 1);
 	else if(ChunkName.empty() || ChunkName[0] == '=')
-		ChunkName = "lua/script.lua";
+		ChunkName = "lua/script.luau";
 
 	ChunkName = LuaRequireNormalizePath(ChunkName);
 	ChunkName = LuaRequireStripExtension(ChunkName);
@@ -375,6 +375,64 @@ void CLua::ExecScriptFile(const char *pFileName)
 	ExecScript(aChunk, pFileName);
 }
 
+// Load a script from lua/ through Luau's require cache. Runtime scripts are
+// modules, so a file loaded here and later required by a map (or by another
+// runtime module) is executed only once.
+bool CLua::RequireScriptFile(const char *pFileName)
+{
+	if(g_Config.m_SvLua == 0)
+		return false;
+
+#if CONF_LUA
+	lua_State *L = GetLuaState();
+	if(L == nullptr)
+	{
+		dbg_msg("lua", "error: tried to require '%s' without lua state", pFileName);
+		return false;
+	}
+
+	if(g_Config.m_Debug)
+		dbg_msg("lua-script-loader", "requiring script '%s'", pFileName);
+
+	std::string ModulePath = pFileName;
+	if(ModulePath.rfind("lua/", 0) == 0)
+		ModulePath.erase(0, 4);
+	if(ModulePath.size() >= 5 && ModulePath.compare(ModulePath.size() - 5, 5, ".luau") == 0)
+		ModulePath.resize(ModulePath.size() - 5);
+	ModulePath = "./" + ModulePath;
+
+	// require() resolves relative paths from the caller's chunk name.
+	static const char sRequireScript[] = "return require(...)";
+	size_t BytecodeSize = 0;
+	char *pBytecode = luau_compile(sRequireScript, sizeof(sRequireScript) - 1, nullptr, &BytecodeSize);
+	if(pBytecode == nullptr)
+	{
+		dbg_msg("lua", "error: unable to compile require helper");
+		return false;
+	}
+	int Status = luau_load(L, "@lua/script.luau", pBytecode, BytecodeSize, 0);
+	std::free(pBytecode);
+	if(Status != 0)
+	{
+		LuaErrorFunc(L);
+		return false;
+	}
+
+	lua_pushstring(L, ModulePath.c_str());
+	Status = lua_pcall(L, 1, 1, 0);
+	if(Status != 0)
+	{
+		LuaErrorFunc(L);
+		return false;
+	}
+
+	lua_pop(L, 1);
+	return true;
+#else
+	return false;
+#endif
+}
+
 void CLua::ExecScript(const char *pScript, const char *pAsFileName)
 {
 	if(g_Config.m_SvLua == 0)
@@ -387,7 +445,7 @@ void CLua::ExecScript(const char *pScript, const char *pAsFileName)
 		return;
 	}
 	if(!pAsFileName)
-		pAsFileName = "lua/script.lua";
+		pAsFileName = "lua/script.luau";
 	const std::string ChunkName = std::string("@") + pAsFileName;
 
 	size_t BytecodeSize = 0;
@@ -538,16 +596,16 @@ int CLua::ListdirLoadCallback(const char *pName, const char *pFullPath, int is_d
 		return 0;
 	if(!is_dir) // these should only be checked for files
 	{
-		if(str_length(pName) < 5)
+		if(str_length(pName) < 6)
 		{
 			if(g_Config.m_Debug)
 				dbg_msg("lua-loader", "skipping '%s' for too short filename", pName);
 			return 0;
 		}
-		if(str_comp_nocase(&pName[str_length(pName) - 4], ".lua") != 0)
+		if(str_comp_nocase(&pName[str_length(pName) - 5], ".luau") != 0)
 		{
 			if(g_Config.m_Debug)
-				dbg_msg("lua-loader", "skipping '%s' for not ending with '.lua'", pName);
+				dbg_msg("lua-loader", "skipping '%s' for not ending with '.luau'", pName);
 			return 0;
 		}
 	}

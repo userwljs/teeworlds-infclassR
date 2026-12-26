@@ -170,7 +170,7 @@ TEST_F(CTestLuaServer, CallbackWithNilResult)
 TEST_F(CTestLuaServer, RequireFileModule)
 {
 	ASSERT_TRUE(m_pStorage->CreateFolder("lua", IStorage::TYPE_SAVE));
-	IOHANDLE File = m_pStorage->OpenFile("lua/test_require.lua", IOFLAG_WRITE, IStorage::TYPE_SAVE);
+	IOHANDLE File = m_pStorage->OpenFile("lua/test_require.luau", IOFLAG_WRITE, IStorage::TYPE_SAVE);
 	ASSERT_TRUE(File);
 
 	const char aModule[] = "return {value = 7}\n";

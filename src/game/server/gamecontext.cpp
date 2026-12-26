@@ -4833,15 +4833,18 @@ void CGameContext::OnInit(const void *pPersistentData)
 		char aLuaFilename[512];
 		if(Config()->m_SvLuaRuntime[0])
 		{
+			// Runtime scripts are modules loaded through Luau's require cache:
+			// loading the same runtime file again, directly or through require(),
+			// executes it only once.
 			str_format(aLuaFilename, sizeof(aLuaFilename), "lua/runtime/%s", Config()->m_SvLuaRuntime);
-			Lua()->ExecScriptFile(aLuaFilename);
+			Lua()->RequireScriptFile(aLuaFilename);
 		}
 
 		if(Config()->m_SvLua >= 2)
 		{
 			// Open file
 			const char *pMapShortName = &g_Config.m_SvMap[0];
-			str_format(aLuaFilename, sizeof(aLuaFilename), "lua/maps/%s.lua", pMapShortName);
+			str_format(aLuaFilename, sizeof(aLuaFilename), "lua/maps/%s.luau", pMapShortName);
 			Lua()->ExecScriptFile(aLuaFilename);
 		}
 

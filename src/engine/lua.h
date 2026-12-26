@@ -20,6 +20,7 @@ public:
 	virtual int NumErrors() const = 0;
 
 	virtual void ExecScriptFile(const char *pFileName) = 0;
+	virtual bool RequireScriptFile(const char *pFileName) = 0;
 	virtual void ExecScript(const char *pScript, const char *pAsFileName = nullptr) = 0;
 
 	virtual bool HasGlobalCallable(const char *pName) = 0;

@@ -47,6 +47,7 @@ public:
 	int NumErrors() const override { return m_lErrors.size(); }
 
 	void ExecScriptFile(const char *pFileName) override;
+	bool RequireScriptFile(const char *pFileName) override;
 	void ExecScript(const char *pScript, const char *pAsFileName = nullptr) override;
 
 	bool LoadScript(const char *pPath);
