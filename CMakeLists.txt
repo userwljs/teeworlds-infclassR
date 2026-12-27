@@ -477,6 +477,7 @@ set(DEP_JSON $<TARGET_OBJECTS:json>)
 ########################################################################
 
 file(COPY data DESTINATION .)
+file(COPY lua DESTINATION .)
 file(COPY other/3rd-party-licenses DESTINATION .)
 file(COPY license.txt DESTINATION .)
 
