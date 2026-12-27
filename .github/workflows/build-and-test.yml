@@ -115,14 +115,25 @@ jobs:
         shell: cmd
         run: |
           call build-debug\conan\conanbuild.bat
-          cmake --preset conan-debug
+          cmake --preset conan-debug -DBUILD_TESTS=ON -DDOWNLOAD_GTEST=ON
           cmake --build --preset conan-debug
 
       - name: Build (Unix)
         if: runner.os != 'Windows'
         run: |
-          cmake --preset conan-debug
+          cmake --preset conan-debug -DBUILD_TESTS=ON -DDOWNLOAD_GTEST=ON
           cmake --build --preset conan-debug
+
+      - name: Test (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call build-debug\conan\conanbuild.bat
+          ctest --test-dir build-debug --output-on-failure
+
+      - name: Test (Unix)
+        if: runner.os != 'Windows'
+        run: ctest --test-dir build-debug --output-on-failure
 
       - name: Package
         shell: bash
